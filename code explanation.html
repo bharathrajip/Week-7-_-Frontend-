@@ -1,0 +1,150 @@
+<!---->
+1.Node.js + npm installed (node -v / npm -v).
+2.VS Code installed.
+
+
+3.Angular CLI (one time):
+terminal
+        - npm install -g @angular/cli
+
+Create Angular project + serve
+ terminal
+         ng new my-app --routing --style=css
+         cd my-app
+         ng serve --open
+
+Routing (SPA navigation)
+Generate components
+terminal
+        ng g c home
+        ng g c about
+        ng g c contact
+        ng g c user
+
+Edit src/app/app-routing.module.ts
+
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { HomeComponent } from './home/home.component';
+import { AboutComponent } from './about/about.component';
+import { ContactComponent } from './contact/contact.component';
+import { UserComponent } from './user/user.component';
+
+const routes: Routes = [
+  { path: 'home', component: HomeComponent },
+  { path: 'about', component: AboutComponent },
+  { path: 'contact', component: ContactComponent },
+  { path: 'user/:id', component: UserComponent }, // dynamic param
+  { path: '', redirectTo: '/home', pathMatch: 'full' }
+];
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }
+
+
+Put links + outlet (src/app/app.component.html)
+  <nav>
+  <a routerLink="/home">Home</a> |
+  <a routerLink="/about">About</a> |
+  <a routerLink="/contact">Contact</a> |
+  <a routerLink="/user/42">User 42</a>
+  </nav>
+  <hr>
+  <router-outlet></router-outlet>
+
+
+  Step 5: Add some text in components
+home.component.html
+     <h3>Welcome to Home Page</h3>
+     <p>This is the Home Component.</p>
+about.component.html
+     <h3>About Page</h3>
+     <p>This is the About Component.</p>
+contact.component.html
+     <h3>Contact Page</h3>
+     <p>Email us at: contact@example.com</p>
+Backend Integration (API call)
+      
+Enable HttpClient
+src/app/app.module.ts
+       import { HttpClientModule } from '@angular/common/http';
+@NgModule({
+  imports: [
+    HttpClientModule
+  ]
+})
+export class AppModule { }
+
+Create service
+terminal
+         ng g s services/api
+
+
+src/app/services/api.service.ts
+
+         import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  private baseUrl = 'https://jsonplaceholder.typicode.com';
+
+  constructor(private http: HttpClient) {}
+
+  getUsers(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/users`);
+  }
+}
+
+Use service in Users component
+   src/app/users/users.component.ts
+    import { Component, OnInit } from '@angular/core';
+import { ApiService } from '../services/api.service';
+
+@Component({
+  selector: 'app-users',
+  templateUrl: './users.component.html'
+})
+export class UsersComponent implements OnInit {
+  users: any[] = [];
+
+  constructor(private api: ApiService) {}
+
+  ngOnInit(): void {
+    this.api.getUsers().subscribe(data => {
+      this.users = data;
+    });
+  }
+}
+
+src/app/users/users.component.html
+
+<h3>Users List</h3>
+<ul>
+  <li *ngFor="let user of users">
+    {{ user.name }} - {{ user.email }}
+  </li>
+</ul>
+
+Run project
+
+   terminal 
+        ng serve --open
+
+        
+
+
+<!---->
+<!---->
+<!---->
+<!---->
+<!---->
+<!---->
+<!---->
+<!---->
